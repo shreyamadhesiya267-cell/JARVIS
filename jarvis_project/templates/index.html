@@ -2,133 +2,591 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>JARVIS</title>
+  <title>JARVIS HUD</title>
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+    
     * { margin: 0; padding: 0; box-sizing: border-box; }
+    
     body {
-      min-height: 100vh;
-      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
-      display: flex; align-items: center; justify-content: center;
-      font-family: 'Segoe UI', sans-serif; color: white;
+      background: #000;
+      color: #00ffcc;
+      font-family: 'Share Tech Mono', monospace;
+      height: 100vh;
+      overflow: hidden;
+      background-image: 
+        radial-gradient(ellipse at center, #001a1a 0%, #000 70%);
     }
-    .container {
-      width: 420px;
-      background: rgba(255,255,255,0.08);
-      backdrop-filter: blur(20px);
-      border: 1px solid rgba(255,255,255,0.15);
-      border-radius: 24px; padding: 28px;
-      box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+
+    /* TOP BAR */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 20px;
+      border-bottom: 1px solid #00ffcc33;
+      background: rgba(0,255,204,0.03);
     }
-    .header { text-align: center; margin-bottom: 20px; }
-    .avatar {
-      width: 64px; height: 64px;
-      background: linear-gradient(135deg, #6c63ff, #3ecfcf);
-      border-radius: 50%; font-size: 28px; font-weight: bold;
-      display: flex; align-items: center; justify-content: center;
-      margin: 0 auto 12px;
-      box-shadow: 0 0 20px rgba(108,99,255,0.6);
+    .topbar .title {
+      font-size: 22px;
+      letter-spacing: 8px;
+      color: #00ffcc;
+      text-shadow: 0 0 20px #00ffcc;
     }
-    h1 { font-size: 26px; letter-spacing: 4px; }
-    p { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 4px; }
+    .topbar .status {
+      font-size: 11px;
+      color: #00ff88;
+      text-align: right;
+    }
+    .topbar .owner {
+      font-size: 11px;
+      color: #00ffcc99;
+    }
+
+    /* MAIN GRID */
+    .hud {
+      display: grid;
+      grid-template-columns: 220px 1fr 220px;
+      grid-template-rows: 1fr auto;
+      height: calc(100vh - 50px);
+      gap: 8px;
+      padding: 8px;
+    }
+
+    /* PANELS */
+    .panel {
+      border: 1px solid #00ffcc33;
+      background: rgba(0,255,204,0.03);
+      padding: 12px;
+      position: relative;
+    }
+    .panel-title {
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: #00ffcc88;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #00ffcc22;
+      padding-bottom: 5px;
+    }
+
+    /* LEFT PANEL */
+    .left-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* AVATAR */
+    .avatar-box {
+      text-align: center;
+      padding: 15px;
+    }
+    .avatar-circle {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #003333, #006655);
+      border: 2px solid #00ffcc;
+      margin: 0 auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      box-shadow: 0 0 20px #00ffcc44, inset 0 0 20px #00ffcc11;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 20px #00ffcc44; }
+      50% { box-shadow: 0 0 40px #00ffcc88, 0 0 60px #00ffcc22; }
+    }
+    .avatar-name {
+      font-size: 13px;
+      letter-spacing: 4px;
+      color: #00ffcc;
+      text-shadow: 0 0 10px #00ffcc;
+    }
+    .avatar-status {
+      font-size: 10px;
+      color: #00ff88;
+      margin-top: 4px;
+    }
+
+    /* DIAGNOSTICS */
+    .diag-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 10px;
+    }
+    .diag-label { color: #00ffcc88; letter-spacing: 1px; }
+    .diag-bar {
+      width: 100px;
+      height: 4px;
+      background: #001a1a;
+      border: 1px solid #00ffcc33;
+    }
+    .diag-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #00ffcc, #00ff88);
+      box-shadow: 0 0 6px #00ffcc;
+      animation: fillAnim 3s ease-in-out infinite alternate;
+    }
+    @keyframes fillAnim {
+      from { opacity: 0.7; }
+      to { opacity: 1; }
+    }
+
+    /* CENTER PANEL */
+    .center-panel {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      height: 100%;
+    }
+
+    /* CHATBOX */
     .chatbox {
-      height: 320px; overflow-y: auto;
-      display: flex; flex-direction: column;
-      gap: 12px; padding: 10px 4px; margin-bottom: 16px;
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
+    .chatbox::-webkit-scrollbar { width: 3px; }
+    .chatbox::-webkit-scrollbar-thumb { background: #00ffcc44; }
+
     .message {
-      max-width: 80%; padding: 10px 14px;
-      border-radius: 16px; font-size: 14px; line-height: 1.5;
+      font-size: 13px;
+      line-height: 1.6;
+      padding: 8px 12px;
+      max-width: 85%;
+      border-left: 2px solid #00ffcc;
+      background: rgba(0,255,204,0.05);
     }
     .user-msg {
-      background: rgba(108,99,255,0.4);
-      align-self: flex-end; border-bottom-right-radius: 4px;
+      align-self: flex-end;
+      border-left: none;
+      border-right: 2px solid #00ff88;
+      background: rgba(0,255,136,0.05);
+      color: #00ff88;
     }
-    .jarvis-msg {
-      background: rgba(62,207,207,0.15);
-      border: 1px solid rgba(62,207,207,0.3);
-      align-self: flex-start; border-bottom-left-radius: 4px;
+    .user-msg::before { content: "YOU // "; color: #00ff8866; font-size: 10px; }
+    .jarvis-msg::before { content: "JARVIS // "; color: #00ffcc66; font-size: 10px; }
+
+    /* INPUT AREA */
+    .input-area {
+      display: flex;
+      gap: 8px;
+      padding: 10px;
+      border-top: 1px solid #00ffcc22;
+      align-items: center;
     }
-    .input-area { display: flex; gap: 10px; }
+    .input-label {
+      font-size: 11px;
+      color: #00ffcc66;
+      letter-spacing: 2px;
+      white-space: nowrap;
+    }
     input {
-      flex: 1; padding: 12px 16px; border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.2);
-      background: rgba(255,255,255,0.08);
-      color: white; font-size: 14px; outline: none;
+      flex: 1;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid #00ffcc44;
+      color: #00ffcc;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 13px;
+      outline: none;
+      padding: 6px;
     }
-    input::placeholder { color: rgba(255,255,255,0.4); }
-    button {
-      padding: 12px 20px;
-      background: linear-gradient(135deg, #6c63ff, #3ecfcf);
-      border: none; border-radius: 12px;
-      color: white; font-weight: bold; cursor: pointer;
+    input::placeholder { color: #00ffcc33; }
+    .btn {
+      background: transparent;
+      border: 1px solid #00ffcc;
+      color: #00ffcc;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      padding: 6px 14px;
+      cursor: pointer;
+      letter-spacing: 2px;
+      transition: all 0.2s;
     }
-    button:hover { opacity: 0.85; }
+    .btn:hover {
+      background: #00ffcc;
+      color: #000;
+    }
+
+    /* RIGHT PANEL */
+    .right-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* SYSTEM LOGS */
+    .log-item {
+      font-size: 10px;
+      color: #00ffcc66;
+      margin-bottom: 6px;
+      border-left: 1px solid #00ffcc33;
+      padding-left: 6px;
+    }
+    .log-time { color: #00ff8844; }
+
+    /* CLOCK */
+    .clock {
+      text-align: center;
+      font-size: 24px;
+      color: #00ffcc;
+      text-shadow: 0 0 20px #00ffcc;
+      letter-spacing: 4px;
+      padding: 10px;
+    }
+    .clock-date {
+      font-size: 10px;
+      color: #00ffcc66;
+      letter-spacing: 2px;
+      text-align: center;
+    }
+
+    /* SCANNING ANIMATION */
+    .scan-box {
+      height: 80px;
+      border: 1px solid #00ffcc22;
+      position: relative;
+      overflow: hidden;
+    }
+    .scan-line {
+      position: absolute;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #00ffcc, transparent);
+      animation: scan 2s linear infinite;
+    }
+    @keyframes scan {
+      0% { top: 0; }
+      100% { top: 100%; }
+    }
+
+    /* NAME MODAL */
+    .name-modal {
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.9);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 100;
+    }
+    .name-box {
+      border: 1px solid #00ffcc;
+      background: #000;
+      padding: 40px;
+      text-align: center;
+      width: 350px;
+      box-shadow: 0 0 40px #00ffcc22;
+    }
+    .name-box h2 {
+      letter-spacing: 6px;
+      color: #00ffcc;
+      text-shadow: 0 0 20px #00ffcc;
+      margin-bottom: 8px;
+    }
+    .name-box p {
+      font-size: 11px;
+      color: #00ffcc66;
+      margin-bottom: 20px;
+      letter-spacing: 2px;
+    }
+    .name-box input {
+      width: 100%;
+      text-align: center;
+      font-size: 16px;
+      border: 1px solid #00ffcc44;
+      margin-bottom: 16px;
+      padding: 10px;
+    }
+    .name-box button {
+      width: 100%;
+      padding: 12px;
+      background: transparent;
+      border: 1px solid #00ffcc;
+      color: #00ffcc;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 13px;
+      letter-spacing: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .name-box button:hover { background: #00ffcc; color: #000; }
+
+    /* VOICE TOGGLE */
+    .voice-row {
+      display: flex;
+      gap: 6px;
+      padding: 6px 10px;
+      border-top: 1px solid #00ffcc11;
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="header">
-      <div class="avatar">J</div>
-      <h1>JARVIS</h1>
-      <p>Just A Rather Very Intelligent System</p>
-    </div>
-    <div class="chatbox" id="chatbox"></div>
-    <div class="input-area">
-  <input type="text" id="userInput" placeholder="Ask JARVIS anything..." />
-  <button onclick="recognition.start()">🎤</button>
-  <button onclick="sendMessage()">Send</button>
+
+<!-- NAME MODAL -->
+<div class="name-modal" id="nameModal">
+  <div class="name-box">
+    <h2>J.A.R.V.I.S</h2>
+    <p>IDENTITY VERIFICATION REQUIRED</p>
+    <p style="font-size:10px;color:#00ffcc44;">Enter your name to initialize system</p>
+    <input type="text" id="nameInput" placeholder="ENTER NAME..." />
+    <button onclick="saveName()">INITIALIZE SYSTEM</button>
+  </div>
 </div>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="owner" id="ownerText">JARVIS SYSTEM CORE</div>
+  <div class="title">J · A · R · V · I · S</div>
+  <div class="status">
+    STATUS: <span style="color:#00ff88">ACTIVE</span><br>
+    <span id="topClock">--:--:--</span>
+  </div>
+</div>
+
+<!-- HUD -->
+<div class="hud">
+
+  <!-- LEFT -->
+  <div class="left-panel">
+    <div class="panel avatar-box">
+      <div class="panel-title">NEURAL INTERFACE</div>
+      <div class="avatar-circle">🤖</div>
+      <div class="avatar-name">J.A.R.V.I.S</div>
+      <div class="avatar-status" id="avatarStatus">● ONLINE</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">CENTRAL DIAGNOSTICS</div>
+      <div class="diag-item">
+        <span class="diag-label">NEURAL</span>
+        <div class="diag-bar"><div class="diag-fill" style="width:85%"></div></div>
+      </div>
+      <div class="diag-item">
+        <span class="diag-label">CPU</span>
+        <div class="diag-bar"><div class="diag-fill" style="width:62%"></div></div>
+      </div>
+      <div class="diag-item">
+        <span class="diag-label">MEMORY</span>
+        <div class="diag-bar"><div class="diag-fill" style="width:74%"></div></div>
+      </div>
+      <div class="diag-item">
+        <span class="diag-label">GROQ API</span>
+        <div class="diag-bar"><div class="diag-fill" style="width:100%"></div></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">VOICE CONTROL</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn" onclick="toggleVoice()" id="voiceBtn">🔊 ON</button>
+        <select id="voiceSelect" style="background:transparent;border:1px solid #00ffcc33;color:#00ffcc;font-family:monospace;font-size:10px;padding:4px;">
+          <option value="male">MALE</option>
+          <option value="female">FEMALE</option>
+        </select>
+      </div>
+    </div>
   </div>
 
-  <script>
-    async function sendMessage() {
-      const input = document.getElementById('userInput');
-      const text = input.value.trim();
-      if (!text) return;
+  <!-- CENTER -->
+  <div class="center-panel panel">
+    <div class="panel-title">COMMUNICATION INTERFACE // <span id="greetText"></span></div>
+    <div class="chatbox" id="chatbox"></div>
+    <div class="voice-row">
+      <span style="font-size:10px;color:#00ffcc44;letter-spacing:2px;">QUICK:</span>
+      <button class="btn" style="font-size:9px;padding:3px 8px;" onclick="quickCmd('Tell me a joke')">JOKE</button>
+      <button class="btn" style="font-size:9px;padding:3px 8px;" onclick="quickCmd('Give me motivation')">MOTIVATE</button>
+      <button class="btn" style="font-size:9px;padding:3px 8px;" onclick="quickCmd('What time is it?')">TIME</button>
+      <button class="btn" style="font-size:9px;padding:3px 8px;" onclick="quickCmd('Tell me latest news topics')">NEWS</button>
+    </div>
+    <div class="input-area">
+      <span class="input-label">INPUT //</span>
+      <input type="text" id="userInput" placeholder="Type query or speak..." />
+      <button class="btn" onclick="sendMessage()">SEND</button>
+      <button class="btn" onclick="toggleMic()" id="micBtn">🎙️ MIC</button>
+    </div>
+  </div>
 
-      addMessage(text, 'user');
-      input.value = '';
-      addMessage('Thinking...', 'jarvis');
+  <!-- RIGHT -->
+  <div class="right-panel">
+    <div class="panel">
+      <div class="panel-title">SYSTEM CLOCK</div>
+      <div class="clock" id="mainClock">--:--:--</div>
+      <div class="clock-date" id="mainDate"></div>
+    </div>
 
-      const response = await fetch('/chat/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text })
-      });
+    <div class="panel">
+      <div class="panel-title">SCANNING SENSORS</div>
+      <div class="scan-box">
+        <div class="scan-line"></div>
+      </div>
+    </div>
 
-      const data = await response.json();
-      document.getElementById('chatbox').lastChild.remove();
-      addMessage(data.reply, 'jarvis');
-      speak(data.reply);
+    <div class="panel" style="flex:1;overflow:hidden;">
+      <div class="panel-title">SYSTEM LOGS</div>
+      <div id="sysLogs"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let userName = localStorage.getItem('jarvisUser') || '';
+  let voiceEnabled = true;
+  let recognition = null;
+
+  // Clock
+  function updateClock() {
+    const now = new Date();
+    const time = now.toLocaleTimeString('en-US', {hour12: false});
+    const date = now.toLocaleDateString('en-US', {weekday:'short', year:'numeric', month:'short', day:'numeric'});
+    document.getElementById('mainClock').textContent = time;
+    document.getElementById('topClock').textContent = time;
+    document.getElementById('mainDate').textContent = date;
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  // System Logs
+  function addLog(msg) {
+    const logs = document.getElementById('sysLogs');
+    const time = new Date().toLocaleTimeString('en-US', {hour12:false});
+    const div = document.createElement('div');
+    div.className = 'log-item';
+    div.innerHTML = `<span class="log-time">[${time}]</span> ${msg}`;
+    logs.insertBefore(div, logs.firstChild);
+    if (logs.children.length > 8) logs.lastChild.remove();
+  }
+
+  // Name Modal
+  window.onload = () => {
+    if (userName) {
+      document.getElementById('nameModal').style.display = 'none';
+      document.getElementById('greetText').textContent = `OPERATOR: ${userName.toUpperCase()}`;
+      document.getElementById('ownerText').textContent = `OPERATOR: ${userName.toUpperCase()}`;
+      addLog(`User ${userName} authenticated`);
+      addMessage(`JARVIS online. Welcome back, ${userName}. All systems nominal.`, 'jarvis');
     }
+  };
 
-    function addMessage(text, sender) {
-      const chatbox = document.getElementById('chatbox');
-      const div = document.createElement('div');
-      div.classList.add('message', sender === 'user' ? 'user-msg' : 'jarvis-msg');
-      div.innerText = text;
-      chatbox.appendChild(div);
-      chatbox.scrollTop = chatbox.scrollHeight;
+  function saveName() {
+    const input = document.getElementById('nameInput').value.trim();
+    if (!input) return;
+    userName = input;
+    localStorage.setItem('jarvisUser', userName);
+    document.getElementById('nameModal').style.display = 'none';
+    document.getElementById('greetText').textContent = `OPERATOR: ${userName.toUpperCase()}`;
+    document.getElementById('ownerText').textContent = `OPERATOR: ${userName.toUpperCase()}`;
+    addLog(`Identity verified: ${userName}`);
+    addMessage(`Identity confirmed. Welcome, ${userName}. JARVIS at your service.`, 'jarvis');
+    speak(`Welcome ${userName}. JARVIS online and ready.`);
+  }
+
+  // Quick Commands
+  function quickCmd(cmd) {
+    document.getElementById('userInput').value = cmd;
+    sendMessage();
+  }
+
+  // Voice Toggle
+  function toggleVoice() {
+    voiceEnabled = !voiceEnabled;
+    document.getElementById('voiceBtn').textContent = voiceEnabled ? '🔊 ON' : '🔇 OFF';
+    addLog(`Voice ${voiceEnabled ? 'enabled' : 'disabled'}`);
+  }
+
+  // Mic
+  function toggleMic() {
+    if (!('webkitSpeechRecognition' in window)) {
+      addLog('Mic not supported');
+      return;
     }
+    recognition = new webkitSpeechRecognition();
+    recognition.lang = 'en-US';
+    recognition.start();
+    document.getElementById('micBtn').textContent = '🔴 LISTENING';
+    addLog('Mic activated — listening...');
+    recognition.onresult = (e) => {
+      document.getElementById('userInput').value = e.results[0][0].transcript;
+      document.getElementById('micBtn').textContent = '🎙️ MIC';
+      sendMessage();
+    };
+    recognition.onend = () => {
+      document.getElementById('micBtn').textContent = '🎙️ MIC';
+    };
+  }
 
-    document.getElementById('userInput').addEventListener('keydown', e => {
-      if (e.key === 'Enter') sendMessage();
+  // Speak
+  function speak(text) {
+    if (!voiceEnabled) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    const voices = window.speechSynthesis.getVoices();
+    const gender = document.getElementById('voiceSelect').value;
+    if (gender === 'male') {
+      const v = voices.find(v => v.name.includes('David') || v.name.includes('Mark'));
+      if (v) utter.voice = v;
+      utter.pitch = 0.8; utter.rate = 0.95;
+    } else {
+      const v = voices.find(v => v.name.includes('Zira') || v.name.includes('Susan'));
+      if (v) utter.voice = v;
+      utter.pitch = 1.2; utter.rate = 1.0;
+    }
+    window.speechSynthesis.speak(utter);
+  }
+
+  // Send Message
+  async function sendMessage() {
+    const input = document.getElementById('userInput');
+    const text = input.value.trim();
+    if (!text) return;
+
+    addMessage(text, 'user');
+    input.value = '';
+    addLog(`Query received: ${text.substring(0,30)}...`);
+    addMessage('PROCESSING...', 'jarvis');
+    document.getElementById('avatarStatus').textContent = '● PROCESSING';
+
+    const response = await fetch('/chat/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: text, name: userName })
     });
-    function speak(text) {
-    let speech = new SpeechSynthesisUtterance(text);
-    speech.lang = "en-US";
-    window.speechSynthesis.speak(speech);
-}
-    const recognition = new webkitSpeechRecognition();
-    recognition.lang = "en-US";
 
-    recognition.onresult = function(event){
-        document.getElementById("userInput").value = event.results[0][0].transcript;
-        sendMessage();
-    }
-  </script>
-  
+    const data = await response.json();
+    document.getElementById('chatbox').lastChild.remove();
+    addMessage(data.reply, 'jarvis');
+    speak(data.reply);
+    addLog('Response delivered');
+    document.getElementById('avatarStatus').textContent = '● ONLINE';
+  }
 
+  function addMessage(text, sender) {
+    const chatbox = document.getElementById('chatbox');
+    const div = document.createElement('div');
+    div.classList.add('message', sender === 'user' ? 'user-msg' : 'jarvis-msg');
+    div.innerText = text;
+    chatbox.appendChild(div);
+    chatbox.scrollTop = chatbox.scrollHeight;
+  }
+
+  document.getElementById('userInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') sendMessage();
+  });
+
+  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+
+  // Initial logs
+  addLog('JARVIS HUD initialized');
+  addLog('Neural interface active');
+  addLog('Groq API connected');
 </script>
 </body>
 </html>
